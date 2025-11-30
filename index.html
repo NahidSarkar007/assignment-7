@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuctionGallery</title>
+  
+
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+  
+
+
+  <header class="bg-white shadow">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <h1 class="text-xl font-bold text-sky-600">AuctionGallery</h1>
+      <nav class="space-x-6 text-sm">
+        <a href="#">Home</a>
+        <a href="#">Auctions</a>
+        <a href="#">Categories</a>
+        <a href="#">How to works</a>
+      </nav>
+    </div>
+  </header>
+
+ 
+  
+  <section class="bg-sky-600 text-white text-center py-16"
+  style="background-image: url(  'Banner-min.jpg' );"
+>
+
+    <h2 class="text-3xl font-bold">Bid on Unique Items from Around the World</h2>
+    <p class="mt-2">Discover rare collectibles, luxury goods, and vintage treasures</p>
+    <button class="mt-4 px-4 py-2 bg-white text-sky-600 font-semibold rounded">
+      Explore Auctions
+    </button>
+  </section>
+
+  
+  
+  <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-3 gap-6">
+    
+
+    <section class="col-span-2">
+      <h3 class="text-2xl font-bold mb-4">Active Auctions</h3>
+      <ul id="auction-list" class="space-y-4"></ul>
+    </section>
+
+
+    <aside class="bg-white p-4 shadow rounded">
+      <h4 class="font-semibold mb-2">Favorite Items</h4>
+      <div id="favorites-list" class="space-y-2 text-sm text-gray-600">No items</div>
+      <div class="mt-4 flex justify-between font-semibold">
+        <span>Total amount</span>
+        <span id="favorites-total">$0</span>
+      </div>
+    </aside>
+  </main>
+
+ 
+
+  <footer class="bg-gray-100 py-6 text-center text-sm text-gray-600">
+    © 2025 AuctionHub. All rights reserved.
+  </footer>
+
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+ 
+
+  <script>
+    const items = [
+      { id: "leica", title: "Vintage Leica M3 Camera", currentBidPrice: 2850, timeLeft: "2 Days left", bidsCount: 18, image: "https://i.ibb.co.com/XrBYVnrm/Bid1-min.png" },
+      { id: "gibson", title: "1965 Gibson SG Guitar", currentBidPrice: 2850, timeLeft: "2 Days left", bidsCount: 22, image: "https://i.ibb.co.com/8gDKZDHg/Bid2-min.png" },
+      { id: "macintosh", title: "Original Apple Macintosh 128K", currentBidPrice: 2850, timeLeft: "2 Days left", bidsCount: 30, image: "https://i.ibb.co.com/nsMm0sBh/Bid3-min.png" },
+      { id: "rolex", title: "Rolex Submariner 16610", currentBidPrice: 2850, timeLeft: "2 Days left", bidsCount: 41, image: "https://i.ibb.co.com/3913BMLK/Bid4-min.png" },
+      { id: "gatsby", title: "First Edition 'The Great Gatsby'", currentBidPrice: 2850, timeLeft: "2 Days left", bidsCount: 15, image: "https://i.ibb.co.com/GvB4LGb5/Bid5-min.png" },
+      { id: "eames", title: "Mid-Century Modern Eames Lounge Chair", currentBidPrice: 2850, timeLeft: "2 Days left", bidsCount: 12, image: "https://i.ibb.co.com/JFpTN1Wj/Bid6-min.png" },
+    ];
+
+    const auctionList = document.getElementById("auction-list");
+    const favoritesList = document.getElementById("favorites-list");
+    const favoritesTotal = document.getElementById("favorites-total");
+    let favorites = [];
+
+    function renderAuctions() {
+      auctionList.innerHTML = "";
+      items.forEach(item => {
+        const li = document.createElement("li");
+        li.className = "flex justify-between items-center bg-white p-4 shadow rounded";
+        li.innerHTML = `
+          <div class="flex items-center gap-3">
+            <img src="${item.image}" alt="${item.title}" class="h-16 w-16 rounded object-cover border">
+            <div>
+              <p class="font-semibold">${item.title}</p>
+              <button onclick="toggleFavorite('${item.id}')" class="text-sm text-gray-500 hover:text-rose-600">❤️</button>
+            </div>
+          </div>
+          <span>$${item.currentBidPrice}</span>
+          <span>${item.timeLeft}</span>
+          <button class="bg-sky-500 text-white px-3 py-1 rounded">Bid Now</button>
+        `;
+        auctionList.appendChild(li);
+      });
+    }
+
+    function renderFavorites() {
+      if (!favorites.length) {
+        favoritesList.innerHTML = "No items";
+        favoritesTotal.textContent = "$0";
+        return;
+      }
+      favoritesList.innerHTML = "";
+      favorites.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "flex justify-between items-center bg-gray-50 p-2 rounded";
+        div.innerHTML = `
+          <span>${item.title} ($${item.currentBidPrice}) - Bids: ${item.bidsCount}</span>
+          <button onclick="removeFavorite('${item.id}')" class="text-red-600">✖</button>
+        `;
+        favoritesList.appendChild(div);
+      });
+      const total = favorites.reduce((sum, i) => sum + i.currentBidPrice, 0);
+      favoritesTotal.textContent = "$" + total;
+    }
+
+    function toggleFavorite(id) {
+      const item = items.find(i => i.id === id);
+      if (!favorites.some(f => f.id === id)) {
+        favorites.push(item);
+        Toastify({ text: `Added "${item.title}" to favorites`, duration: 2000, gravity: "top", position: "right", backgroundColor: "#16a34a" }).showToast();
+      } else {
+        favorites = favorites.filter(f => f.id !== id);
+      }
+      renderFavorites();
+    }
+
+    function removeFavorite(id) {
+      favorites = favorites.filter(f => f.id !== id);
+      renderFavorites();
+    }
+
+    renderAuctions();
+    renderFavorites();
+  </script>
+</body>
+</html>
